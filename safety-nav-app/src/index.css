@@ -1,0 +1,17 @@
+:root {
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, "SF Pro Text", system-ui, sans-serif;
+  background: #EAF5F1;
+}
+
+#root {
+  min-height: 100vh;
+}
