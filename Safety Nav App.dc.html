@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+
+<helmet>
+<style>
+  body { margin: 0; background: #EAF5F1; font-family: -apple-system, "SF Pro Text", system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  ::-webkit-scrollbar { display: none; }
+  @keyframes slideDown { from { transform: translateY(-100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+</style>
+</helmet>
+<div style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:40px;">
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="402,874">
+
+<div style="height:100%; display:flex; flex-direction:column; background:#FFFFFF;">
+  <div style="flex:1; overflow:auto; position:relative;">
+
+    <sc-if value="{{ isSignup }}" hint-placeholder-val="{{ true }}">
+      <div style="padding-top:80px; display:flex; flex-direction:column; gap:22px; padding-left:24px; padding-right:24px; padding-bottom:24px;">
+        <div>
+          <div style="font-size:26px; font-weight:700; color:#13293D; letter-spacing:-0.4px;">Drive with confidence</div>
+          <div style="font-size:14px; color:#5C7683; margin-top:6px; line-height:1.5;">Built for LA teens — the calmest way to every drive. Tell us a bit about you to get started.</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div>
+            <div style="font-size:12.5px; font-weight:600; color:#5C7683; margin-bottom:6px;">Name</div>
+            <input value="{{ signupName }}" onChange="{{ onSignupName }}" placeholder="Jordan Lee" style="width:100%; border:1px solid #D6EAE3; background:#fff; border-radius:12px; padding:13px 14px; font-size:15px; color:#13293D; outline:none;"/>
+          </div>
+          <div>
+            <div style="font-size:12.5px; font-weight:600; color:#5C7683; margin-bottom:6px;">Phone number</div>
+            <input value="{{ signupPhone }}" onChange="{{ onSignupPhone }}" placeholder="(310) 555-0134" style="width:100%; border:1px solid #D6EAE3; background:#fff; border-radius:12px; padding:13px 14px; font-size:15px; color:#13293D; outline:none;"/>
+          </div>
+        </div>
+        <button onClick="{{ completeSignup }}" disabled="{{ !signupValid }}" style="{{ signupButtonStyle }}">Get Started</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isHome }}" hint-placeholder-val="{{ false }}">
+      <div>
+        <div style="position:relative; height:280px; background:#DCEEF0; overflow:hidden;">
+          <svg width="100%" height="100%" viewBox="0 0 300 280" preserveAspectRatio="xMidYMid slice" style="position:absolute; inset:0;">
+            <rect width="300" height="280" fill="#DCEEF0"/>
+            <rect x="0" y="180" width="120" height="100" fill="#BFDDC9"/>
+            <rect x="0" y="230" width="300" height="50" fill="#AFD3E0"/>
+            <path d="M0,60 H300 M0,120 H300 M0,200 H300" stroke="#B9D6DE" stroke-width="2"/>
+            <path d="M90,0 V280 M190,0 V280" stroke="#B9D6DE" stroke-width="2"/>
+            <path d="M0,150 L300,95" stroke="#EAF6FB" stroke-width="5"/>
+            <text x="150" y="88" font-size="8" fill="#5C7683" font-family="-apple-system, system-ui">Venice Blvd</text>
+            <text x="8" y="55" font-size="8" fill="#5C7683" font-family="-apple-system, system-ui">Overland Ave</text>
+            <text x="8" y="225" font-size="8" fill="#5C7683" font-family="-apple-system, system-ui">Pacific Coast</text>
+            <circle cx="150" cy="150" r="16" fill="#1477E6" opacity="0.2" style="animation:pulse 1.8s ease infinite;"/>
+            <circle cx="150" cy="150" r="7" fill="#1477E6" stroke="#fff" stroke-width="3"/>
+          </svg>
+
+          <div style="position:absolute; top:58px; left:16px; right:16px;">
+            <div style="display:flex; justify-content:flex-end; margin-bottom:10px;">
+              <div onClick="{{ openProfile }}" style="width:38px; height:38px; border-radius:19px; background:#1477E6; color:#fff; font-size:14px; font-weight:700; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 3px 8px rgba(0,0,0,0.2);">{{ initials }}</div>
+            </div>
+            <div style="background:#fff; border-radius:16px; box-shadow:0 8px 20px rgba(0,0,0,0.15); overflow:hidden;">
+              <div style="display:flex; align-items:center; gap:10px; padding:12px 14px; border-bottom:1px solid #E3F3EC;">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="5" r="2.3" stroke="#1477E6" stroke-width="1.4"/><path d="M7 12.5c0-3 3.5-4 3.5-7.3" stroke="none"/><path d="M2 12c0-3.5 2.2-5.3 5-5.3s5 1.8 5 5.3" stroke="#1477E6" stroke-width="1.4" fill="none"/></svg>
+                <input value="{{ fromQuery }}" onChange="{{ onFromChange }}" onFocus="{{ focusFrom }}" placeholder="Current Location" style="border:none; outline:none; flex:1; font-size:14px; color:#13293D; background:transparent;"/>
+              </div>
+              <div style="display:flex; align-items:center; gap:10px; padding:12px 14px;">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="6" cy="6" r="4.5" stroke="#5C7683" stroke-width="1.4"/><path d="M9.5 9.5L13 13" stroke="#5C7683" stroke-width="1.4" stroke-linecap="round"/></svg>
+                <input value="{{ toQuery }}" onChange="{{ onToChange }}" onFocus="{{ focusTo }}" placeholder="Search a place or address" style="border:none; outline:none; flex:1; font-size:14px; color:#13293D; background:transparent;"/>
+              </div>
+            </div>
+            <sc-if value="{{ suggestionsOpen }}" hint-placeholder-val="{{ false }}">
+              <div style="margin-top:6px; background:#fff; border-radius:14px; box-shadow:0 8px 20px rgba(0,0,0,0.15); overflow:hidden;">
+                <sc-for list="{{ suggestions }}" as="sug" hint-placeholder-count="4">
+                  <div onClick="{{ sug.pick }}" style="padding:11px 14px; border-bottom:1px solid #E3F3EC; cursor:pointer;">
+                    <div style="font-size:13.5px; font-weight:600; color:#13293D;">{{ sug.label }}</div>
+                    <div style="font-size:11.5px; color:#5C7683; margin-top:1px;">{{ sug.sub }}</div>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+
+        <div style="padding:18px 20px 24px; display:flex; flex-direction:column; gap:18px;">
+          <div style="display:flex; align-items:center; gap:8px; padding:10px 12px; background:#E1F0FF; border-radius:12px;">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="#1477E6" stroke-width="1.3"/><path d="M8 4.5v4l2.6 1.5" stroke="#1477E6" stroke-width="1.3" stroke-linecap="round"/></svg>
+            <div style="font-size:12.5px; color:#0F5132; line-height:1.4;">Routes are ranked using patterns modeled on LA's public Vision Zero traffic-safety data — not a live feed.</div>
+          </div>
+
+          <div>
+            <div style="font-size:13px; font-weight:600; color:#5C7683; margin-bottom:10px; text-transform:uppercase; letter-spacing:0.4px;">Frequently visited</div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <sc-for list="{{ frequentDestinations }}" as="dest" hint-placeholder-count="3">
+                <div onClick="{{ dest.go }}" style="display:flex; align-items:center; gap:12px; background:#fff; border:1px solid #D6EAE3; border-radius:14px; padding:12px 14px; cursor:pointer;">
+                  <div style="width:36px; height:36px; border-radius:10px; background:#E1F0FF; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 14s5-4.4 5-8a5 5 0 10-10 0c0 3.6 5 8 5 8z" stroke="#1477E6" stroke-width="1.4"/><circle cx="8" cy="6" r="1.8" stroke="#1477E6" stroke-width="1.4"/></svg>
+                  </div>
+                  <div style="flex:1;">
+                    <div style="font-size:14.5px; font-weight:600; color:#13293D;">{{ dest.label }}</div>
+                    <div style="font-size:12.5px; color:#5C7683;">{{ dest.sub }}</div>
+                  </div>
+                  <svg width="7" height="12" viewBox="0 0 7 12" fill="none"><path d="M1 1l5 5-5 5" stroke="#B9D6DE" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isPreferences }}" hint-placeholder-val="{{ false }}">
+      <div style="padding-top:54px; display:flex; flex-direction:column; gap:16px; padding-left:20px; padding-right:20px; padding-bottom:20px;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div onClick="{{ backFromPreferences }}" style="width:34px; height:34px; border-radius:17px; background:#E3F3EC; display:flex; align-items:center; justify-content:center; cursor:pointer;">
+            <svg width="9" height="15" viewBox="0 0 9 15" fill="none"><path d="M8 1L1 7.5L8 14" stroke="#13293D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div>
+            <div style="font-size:19px; font-weight:700; color:#13293D;">Driving Preferences</div>
+            <sc-if value="{{ isPrefsFlow }}" hint-placeholder-val="{{ true }}"><div style="font-size:12px; color:#5C7683;">Before we route you to {{ destinationLabel }}</div></sc-if>
+          </div>
+        </div>
+
+        <div style="display:flex; background:#E3F3EC; border-radius:12px; padding:3px;">
+          <div onClick="{{ showGeneralTab }}" style="{{ generalTabStyle }}">General</div>
+          <div onClick="{{ showMapTab }}" style="{{ mapTabStyle }}">Map Areas</div>
+        </div>
+
+        <sc-if value="{{ isGeneralTab }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; background:#fff; border:1px solid #D6EAE3; border-radius:14px; padding:14px 16px;">
+              <div>
+                <div style="font-size:14.5px; font-weight:600; color:#13293D;">Easiest route</div>
+                <div style="font-size:12px; color:#5C7683; margin-top:2px;">Fewer turns and major intersections</div>
+              </div>
+              <div onClick="{{ toggleEasiest }}" style="{{ easiestTrackStyle }}"><div style="{{ easiestKnobStyle }}"></div></div>
+            </div>
+
+            <div style="font-size:12.5px; font-weight:600; color:#5C7683; text-transform:uppercase; letter-spacing:0.4px; margin-top:2px;">Avoid when possible</div>
+            <div style="display:flex; flex-direction:column; gap:1px; background:#fff; border:1px solid #D6EAE3; border-radius:14px; overflow:hidden;">
+              <sc-for list="{{ generalPrefs }}" as="pref" hint-placeholder-count="8">
+                <div style="display:flex; align-items:center; justify-content:space-between; padding:13px 16px; border-bottom:1px solid #E3F3EC;">
+                  <span style="font-size:14.5px; color:#13293D;">{{ pref.label }}</span>
+                  <div onClick="{{ pref.toggle }}" style="{{ pref.trackStyle }}"><div style="{{ pref.knobStyle }}"></div></div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isMapTab }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <div style="font-size:12.5px; color:#5C7683; line-height:1.5;">Tap a spot on the map to avoid it on every route.</div>
+            <div style="position:relative; height:230px; border-radius:16px; overflow:hidden; background:#DCEEF0;">
+              <svg width="100%" height="100%" viewBox="0 0 300 230" preserveAspectRatio="none" style="position:absolute; inset:0;">
+                <rect width="300" height="230" fill="#DCEEF0"/>
+                <path d="M0,60 H300 M0,120 H300 M0,180 H300" stroke="#B9D6DE" stroke-width="1"/>
+                <path d="M70,0 V230 M160,0 V230 M240,0 V230" stroke="#B9D6DE" stroke-width="1"/>
+              </svg>
+              <sc-for list="{{ avoidCandidates }}" as="spot" hint-placeholder-count="3">
+                <div onClick="{{ spot.toggle }}" style="position:absolute; left:{{ spot.px }}px; top:{{ spot.py }}px; transform:translate(-50%,-100%); cursor:pointer; display:flex; flex-direction:column; align-items:center;">
+                  <div style="{{ spot.pinStyle }}"></div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <sc-for list="{{ avoidCandidates }}" as="spot2" hint-placeholder-count="3">
+                <div style="display:flex; align-items:center; justify-content:space-between; background:#fff; border:1px solid #D6EAE3; border-radius:12px; padding:11px 14px;">
+                  <div style="display:flex; align-items:center; gap:9px;">
+                    <div style="width:8px; height:8px; border-radius:4px; background:{{ spot2.dotColor }};"></div>
+                    <span style="font-size:14px; color:#13293D;">{{ spot2.label }}</span>
+                  </div>
+                  <span style="font-size:12px; font-weight:700; color:{{ spot2.statusColor }};">{{ spot2.statusText }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isPrefsFlow }}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{ continueToRoutes }}" style="width:100%; padding:15px; border-radius:14px; border:none; font-size:16px; font-weight:700; cursor:pointer; background:#1477E6; color:#fff; margin-top:4px;">Continue to Routes</button>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isRoutes }}" hint-placeholder-val="{{ false }}">
+      <div style="padding-top:54px; display:flex; flex-direction:column; gap:16px; padding-left:20px; padding-right:20px; padding-bottom:20px;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div onClick="{{ backToPreferences }}" style="width:34px; height:34px; border-radius:17px; background:#E3F3EC; display:flex; align-items:center; justify-content:center; cursor:pointer;">
+            <svg width="9" height="15" viewBox="0 0 9 15" fill="none"><path d="M8 1L1 7.5L8 14" stroke="#13293D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div>
+            <div style="font-size:12px; color:#5C7683;">3 routes to</div>
+            <div style="font-size:17px; font-weight:700; color:#13293D;">{{ destinationLabel }}</div>
+          </div>
+        </div>
+
+        <div style="position:relative; height:190px; border-radius:16px; overflow:hidden; background:#DCEEF0;">
+          <svg width="100%" height="100%" viewBox="0 0 300 200" preserveAspectRatio="none" style="position:absolute; inset:0;">
+            <rect width="300" height="200" fill="#DCEEF0"/>
+            <path d="M0,40 H300 M0,90 H300 M0,150 H300" stroke="#B9D6DE" stroke-width="1"/>
+            <path d="M40,0 V200 M150,0 V200 M240,0 V200" stroke="#B9D6DE" stroke-width="1"/>
+            <path d="{{ selectedRouteMapPath }}" fill="none" stroke="{{ selectedRouteColor }}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <sc-for list="{{ selectedRouteHotspots }}" as="h" hint-placeholder-count="0">
+              <circle cx="{{ h.mx }}" cy="{{ h.my }}" r="6" fill="{{ h.color }}" opacity="0.85"/>
+            </sc-for>
+          </svg>
+          <div style="position:absolute; top:10px; right:10px; display:flex; align-items:center; gap:6px; background:rgba(255,255,255,0.92); border-radius:10px; padding:6px 10px;">
+            <div style="width:8px; height:8px; border-radius:4px; background:#F2994A;"></div>
+            <span style="font-size:11.5px; font-weight:600; color:#13293D;">Accident hotspots</span>
+          </div>
+        </div>
+
+        <div style="background:#fff; border:1px solid #D6EAE3; border-radius:14px; padding:14px 16px;">
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:#5C7683; margin-bottom:8px;">
+            <span>Faster</span><span>{{ timeSafetyLabel }}</span><span>Safer</span>
+          </div>
+          <input type="range" min="0" max="100" value="{{ timeSafety }}" onChange="{{ onTimeSafetyChange }}" style="width:100%; accent-color:#1477E6;"/>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <sc-for list="{{ routes }}" as="route" hint-placeholder-count="3">
+            <div onClick="{{ route.select }}" style="{{ route.cardStyle }}">
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <div style="width:9px; height:9px; border-radius:5px; background:{{ route.color }};"></div>
+                  <span style="font-size:15.5px; font-weight:700; color:#13293D;">{{ route.name }}</span>
+                </div>
+                <span style="font-size:15px; font-weight:700; color:#13293D;">{{ route.time }} min</span>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-top:6px;">
+                <span style="font-size:12.5px; color:#5C7683;">{{ route.distance }} mi · {{ route.note }}</span>
+                <span style="font-size:11px; font-weight:700; color:{{ route.scoreColor }};">SAFETY {{ route.score }}</span>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+
+        <button onClick="{{ startNavigation }}" disabled="{{ !selectedRouteId }}" style="{{ startButtonStyle }}">Start Navigation</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isNavigating }}" hint-placeholder-val="{{ false }}">
+      <div style="position:relative; height:100%; display:flex; flex-direction:column;">
+        <div style="position:absolute; top:54px; left:0; right:0; z-index:25; display:flex; flex-direction:column; gap:6px;">
+          <sc-if value="{{ sharingPill }}" hint-placeholder-val="{{ false }}">
+            <div style="margin:0 10px; align-self:flex-start; background:rgba(46,32,22,0.85); color:#fff; font-size:11px; font-weight:600; padding:6px 12px; border-radius:100px;">Sharing trip with {{ parentName }}</div>
+          </sc-if>
+          <sc-if value="{{ currentAlert }}" hint-placeholder-val="{{ false }}">
+            <div style="margin:0 10px; padding:12px 14px; border-radius:14px; display:flex; align-items:flex-start; gap:10px; animation:slideDown 0.35s ease; background:{{ alertBg }}; border:1px solid {{ alertBorder }};">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" style="flex-shrink:0; margin-top:1px;"><path d="M9 2 L16.5 15 H1.5 Z" fill="none" stroke="{{ alertIconColor }}" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 7v3.5" stroke="{{ alertIconColor }}" stroke-width="1.6" stroke-linecap="round"/><circle cx="9" cy="12.6" r="0.9" fill="{{ alertIconColor }}"/></svg>
+              <div style="font-size:12.5px; line-height:1.4; color:#13293D; font-weight:500;">{{ currentAlert.text }}</div>
+            </div>
+          </sc-if>
+        </div>
+
+        <div style="position:relative; flex:1; background:#DCEEF0; overflow:hidden;">
+          <svg width="100%" height="100%" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" style="position:absolute; inset:0;">
+            <rect width="300" height="400" fill="#DCEEF0"/>
+            <rect x="0" y="280" width="300" height="120" fill="#AFD3E0"/>
+            <path d="M0,80 H300 M0,180 H300 M0,280 H300" stroke="#B9D6DE" stroke-width="1.5"/>
+            <path d="M60,0 V400 M170,0 V400 M240,0 V400" stroke="#B9D6DE" stroke-width="1.5"/>
+            <text x="10" y="76" font-size="9" fill="#5C7683">Overland Ave</text>
+            <text x="10" y="278" font-size="9" fill="#5C7683">Venice Blvd</text>
+            <path ref="{{ navPathRef }}" d="{{ navRoutePath }}" fill="none" stroke="{{ selectedRouteColor }}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="{{ markerX }}" cy="{{ markerY }}" r="9" fill="#1477E6" stroke="#fff" stroke-width="3"/>
+            <circle cx="{{ markerX }}" cy="{{ markerY }}" r="15" fill="#1477E6" opacity="0.25" style="animation:pulse 1.6s ease infinite;"/>
+          </svg>
+        </div>
+
+        <div style="background:#fff; border-radius:20px 20px 0 0; box-shadow:0 -6px 20px rgba(0,0,0,0.08); padding:16px 20px 18px; display:flex; flex-direction:column; gap:12px; position:relative; z-index:5;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div style="width:38px; height:38px; border-radius:12px; background:#E1F0FF; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2v14M9 2l-5 5M9 2l5 5" stroke="#1477E6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div style="font-size:14.5px; font-weight:600; color:#13293D; line-height:1.3;">{{ currentInstruction }}</div>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; padding-top:8px; border-top:1px solid #E3F3EC;">
+            <div>
+              <div style="font-size:19px; font-weight:700; color:#13293D;">{{ etaMinutes }} min</div>
+              <div style="font-size:12px; color:#5C7683;">{{ remainingDistance }} mi remaining</div>
+            </div>
+            <button onClick="{{ endNavigation }}" style="background:#E3F3EC; color:#13293D; border:none; border-radius:12px; padding:11px 18px; font-size:14px; font-weight:700; cursor:pointer;">{{ endButtonLabel }}</button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isProfile }}" hint-placeholder-val="{{ false }}">
+      <div style="padding-top:54px; display:flex; flex-direction:column; gap:18px; padding-left:20px; padding-right:20px; padding-bottom:24px;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div onClick="{{ backToHome }}" style="width:34px; height:34px; border-radius:17px; background:#E3F3EC; display:flex; align-items:center; justify-content:center; cursor:pointer;">
+            <svg width="9" height="15" viewBox="0 0 9 15" fill="none"><path d="M8 1L1 7.5L8 14" stroke="#13293D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div style="font-size:19px; font-weight:700; color:#13293D;">Profile</div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:14px;">
+          <div style="width:64px; height:64px; border-radius:32px; background:#1477E6; color:#fff; font-size:22px; font-weight:700; display:flex; align-items:center; justify-content:center;">{{ initials }}</div>
+          <div>
+            <div style="font-size:18px; font-weight:700; color:#13293D;">{{ profileName }}</div>
+            <div style="font-size:13px; color:#5C7683; margin-top:2px;">{{ profilePhone }}</div>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:12.5px; font-weight:600; color:#5C7683; text-transform:uppercase; letter-spacing:0.4px; margin-bottom:10px;">Parent / Guardian</div>
+          <sc-if value="{{ parentConnected }}" hint-placeholder-val="{{ false }}">
+            <div style="background:#fff; border:1px solid #D6EAE3; border-radius:14px; padding:14px 16px; display:flex; flex-direction:column; gap:12px;">
+              <div style="font-size:14.5px; font-weight:600; color:#13293D;">Connected with {{ parentName }}</div>
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <span style="font-size:13.5px; color:#13293D;">Share live location during trips</span>
+                <div onClick="{{ toggleShareLocation }}" style="{{ shareTrackStyle }}"><div style="{{ shareKnobStyle }}"></div></div>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <span style="font-size:13.5px; color:#13293D;">Notify on arrival &amp; route changes</span>
+                <div onClick="{{ toggleNotify }}" style="{{ notifyTrackStyle }}"><div style="{{ notifyKnobStyle }}"></div></div>
+              </div>
+              <div onClick="{{ disconnectParent }}" style="font-size:12.5px; color:#F2994A; font-weight:600; cursor:pointer;">Disconnect</div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ !parentConnected }}" hint-placeholder-val="{{ true }}">
+            <div style="background:#fff; border:1px solid #D6EAE3; border-radius:14px; padding:14px 16px; display:flex; flex-direction:column; gap:12px;">
+              <div style="font-size:13px; color:#5C7683; line-height:1.5;">Link a parent or guardian so they can see you're driving safe.</div>
+              <sc-if value="{{ parentFormOpen }}" hint-placeholder-val="{{ false }}">
+                <input value="{{ parentFormName }}" onChange="{{ onParentFormName }}" placeholder="Parent name" style="border:1px solid #D6EAE3; border-radius:10px; padding:11px 12px; font-size:14px; outline:none;"/>
+                <input value="{{ parentFormContact }}" onChange="{{ onParentFormContact }}" placeholder="Phone or email" style="border:1px solid #D6EAE3; border-radius:10px; padding:11px 12px; font-size:14px; outline:none;"/>
+                <button onClick="{{ saveParent }}" style="background:#1477E6; color:#fff; border:none; border-radius:10px; padding:11px; font-size:14px; font-weight:700; cursor:pointer;">Send Invite</button>
+              </sc-if>
+              <sc-if value="{{ !parentFormOpen }}" hint-placeholder-val="{{ true }}">
+                <button onClick="{{ openParentForm }}" style="background:#E1F0FF; color:#1477E6; border:none; border-radius:10px; padding:11px; font-size:14px; font-weight:700; cursor:pointer;">Connect a parent</button>
+              </sc-if>
+            </div>
+          </sc-if>
+        </div>
+
+        <div onClick="{{ openPreferencesEdit }}" style="display:flex; align-items:center; justify-content:space-between; background:#fff; border:1px solid #D6EAE3; border-radius:14px; padding:14px 16px; cursor:pointer;">
+          <span style="font-size:14.5px; font-weight:600; color:#13293D;">Driving Preferences</span>
+          <svg width="7" height="12" viewBox="0 0 7 12" fill="none"><path d="M1 1l5 5-5 5" stroke="#B9D6DE" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+    </sc-if>
+
+  </div>
+</div>
+
+</x-import>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = {
+    screen: 'signup',
+    signupName: '', signupPhone: '',
+    user: null,
+    prefsSet: false,
+    fromQuery: 'Current Location', toQuery: '',
+    activeField: null,
+    destLabel: '',
+    selectedRouteId: null,
+    timeSafety: 60,
+    prefs: { freeways:false, lefts:true, trucks:false, parking:false, steep:false, busyIntersections:true, schoolZones:false, downtown:false },
+    easiestRoute: false,
+    prefsMode: 'flow', prefsReturn: 'home', prefsTab: 'general',
+    avoided: { spot1:false, spot2:true, spot3:false },
+    progress: 0, arrived: false,
+    currentAlert: null, shownAlerts: {},
+    parentConnected: false, parentName: '', parentContact: '',
+    shareLocation: true, notifyEvents: true,
+    parentFormOpen: false, parentFormName: '', parentFormContact: '',
+  };
+
+  navPathRef = React.createRef();
+  navTimer = null;
+  alertTimer = null;
+
+  laPlaces = [
+    { id:'grove', label:'The Grove', sub:'189 The Grove Dr, Los Angeles' },
+    { id:'venice', label:'Venice Beach', sub:'1800 Ocean Front Walk, Venice' },
+    { id:'ucla', label:'UCLA Campus', sub:'405 Hilgard Ave, Los Angeles' },
+    { id:'culvermall', label:'Westfield Culver City', sub:'6000 Sepulveda Blvd, Culver City' },
+    { id:'griffith', label:'Griffith Observatory', sub:'2800 E Observatory Rd, LA' },
+    { id:'silverlake', label:'Silver Lake Reservoir', sub:'1850 W Silver Lake Dr, LA' },
+    { id:'shermanoaks', label:'Sherman Oaks Galleria', sub:'15301 Ventura Blvd, Sherman Oaks' },
+    { id:'dtla', label:'Arts District DTLA', sub:'800 Traction Ave, Los Angeles' },
+    { id:'smpier', label:'Santa Monica Pier', sub:'200 Santa Monica Pier' },
+    { id:'westchesterrec', label:'Westchester Rec Center', sub:'7000 W Manchester Ave, LA' },
+    { id:'cchs', label:'Culver City High School', sub:'4401 Elenda St, Culver City' },
+    { id:'lax', label:'LAX Airport', sub:'1 World Way, Los Angeles' },
+  ];
+
+  frequentMeta = [
+    { id:'school', label:'Culver City High School', sub:'Visited 14x this month' },
+    { id:'friend', label:"Maya's House · Silver Lake", sub:'Visited 9x this month' },
+    { id:'practice', label:'Westchester Rec Center', sub:'Soccer practice · 7x this month' },
+  ];
+
+  routesData = {
+    safest: {
+      id:'safest', name:'Safest Route', time:32, distance:8.4, score:94, note:'Avoids the 405 & busy intersections', color:'#16A34A', scoreColor:'#16A34A',
+      mapPath:'M40,180 C40,140 75,140 75,105 C75,68 40,68 40,35 C40,15 100,15 130,10',
+      navPath:'M50,370 C50,300 110,300 110,225 C110,150 55,150 55,80 C55,35 160,35 210,15',
+      hotspots: [],
+      turns:[{at:0,text:'Head north on Overland Ave'},{at:22,text:'Turn right onto Palms Blvd, avoiding the 405 on-ramp'},{at:48,text:'Continue straight past Culver City High School'},{at:74,text:'Turn left onto Motor Ave'},{at:92,text:'Arriving at destination on the right'}],
+      alerts:[{at:38,text:'Clear roads ahead — no incidents reported on this route',severity:'info'}],
+    },
+    balanced: {
+      id:'balanced', name:'Balanced Route', time:24, distance:7.1, score:78, note:'1 busy intersection on Venice Blvd', color:'#1477E6', scoreColor:'#1477E6',
+      mapPath:'M40,180 C60,140 60,105 90,85 C120,65 105,35 130,10',
+      navPath:'M50,370 C80,300 80,225 130,175 C180,125 155,60 210,15',
+      hotspots: [{mx:95,my:95,color:'#E0A93B'}],
+      turns:[{at:0,text:'Head north on Overland Ave'},{at:30,text:'Turn right onto Venice Blvd'},{at:60,text:'Cross La Cienega intersection — proceed with caution'},{at:88,text:'Arriving at destination ahead'}],
+      alerts:[{at:50,text:'Road debris reported near Venice Blvd — 1 min delay',severity:'caution'}],
+    },
+    fastest: {
+      id:'fastest', name:'Fastest Route', time:19, distance:6.5, score:52, note:'Merges onto the 10 Fwy + 3 intersections', color:'#F2994A', scoreColor:'#F2994A',
+      mapPath:'M40,180 C65,120 65,65 130,10',
+      navPath:'M50,370 C90,260 90,140 210,15',
+      hotspots: [{mx:82,my:200,color:'#F2994A'},{mx:98,my:130,color:'#E0A93B'},{mx:130,my:70,color:'#F2994A'}],
+      turns:[{at:0,text:'Head north on Overland Ave'},{at:28,text:'Merge onto the 10 Fwy East'},{at:62,text:'Take the La Cienega exit toward Downtown'},{at:90,text:'Arriving at destination ahead'}],
+      alerts:[{at:22,text:'Crash reported ahead on the 10 Fwy — 4 min delay',severity:'danger'},{at:70,text:'Busy intersection ahead at La Cienega — reduce speed',severity:'caution'}],
+    },
+  };
+
+  generalPrefsMeta = [
+    {key:'freeways', label:'Freeways'},
+    {key:'lefts', label:'Unprotected lefts'},
+    {key:'trucks', label:'Truck-heavy routes'},
+    {key:'parking', label:'Difficult parking destinations'},
+    {key:'steep', label:'Steep or windy roads'},
+    {key:'busyIntersections', label:'Busy intersections'},
+    {key:'schoolZones', label:'School pickup/dropoff zones'},
+    {key:'downtown', label:'Downtowns/congested areas'},
+  ];
+
+  avoidMeta = [
+    {id:'spot1', label:'La Cienega & Venice Blvd', px:70, py:70},
+    {id:'spot2', label:'405 Fwy On-Ramp – Sepulveda', px:160, py:120},
+    {id:'spot3', label:'DTLA 110/101 Interchange', px:230, py:170},
+  ];
+
+  componentWillUnmount() { this.clearTimers(); }
+  clearTimers() { if (this.navTimer) clearInterval(this.navTimer); if (this.alertTimer) clearTimeout(this.alertTimer); }
+
+  onSignupName = (e) => this.setState({ signupName: e.target.value });
+  onSignupPhone = (e) => this.setState({ signupPhone: e.target.value });
+  completeSignup = () => this.setState(s => ({ screen:'home', user: { name:s.signupName, phone:s.signupPhone } }));
+
+  openProfile = () => this.setState({ screen:'profile' });
+  backToHome = () => { this.clearTimers(); this.setState({ screen:'home', activeField:null, toQuery:'' }); };
+
+  onFromChange = (e) => this.setState({ fromQuery: e.target.value });
+  onToChange = (e) => this.setState({ toQuery: e.target.value, activeField:'to' });
+  focusFrom = () => this.setState({ activeField:'from' });
+  focusTo = () => this.setState({ activeField:'to' });
+
+  pickPlace = (place) => {
+    if (this.state.activeField === 'from') {
+      this.setState({ fromQuery: place.label, activeField:null });
+    } else {
+      this.goToPreferencesFlow(place.label);
+    }
+  };
+
+  goToPreferencesFlow = (label) => {
+    if (this.state.prefsSet) {
+      this.setState({ screen:'routes', destLabel: label, selectedRouteId:null, activeField:null, toQuery:'' });
+    } else {
+      this.setState({ screen:'preferences', prefsMode:'flow', prefsReturn:'home', prefsTab:'general', destLabel: label, selectedRouteId:null, activeField:null, toQuery:'' });
+    }
+  };
+  openPreferencesEdit = () => this.setState({ screen:'preferences', prefsMode:'edit', prefsReturn:'profile', prefsTab:'general' });
+  backFromPreferences = () => this.setState(s => ({ screen: s.prefsReturn }));
+  continueToRoutes = () => this.setState({ screen:'routes', prefsSet:true });
+  backToPreferences = () => this.setState({ screen:'preferences' });
+
+  selectRoute = (id) => this.setState({ selectedRouteId: id });
+  onTimeSafetyChange = (e) => this.setState({ timeSafety: Number(e.target.value) });
+
+  startNavigation = () => {
+    this.setState({ screen:'navigating', progress:0, currentAlert:null, shownAlerts:{}, arrived:false });
+    this.clearTimers();
+    this.navTimer = setInterval(() => {
+      this.setState(s => {
+        const next = Math.min(100, s.progress + 0.9);
+        if (next >= 100) { clearInterval(this.navTimer); return { progress: next, arrived:true }; }
+        return { progress: next };
+      });
+      this.checkAlerts();
+    }, 140);
+  };
+  endNavigation = () => { this.clearTimers(); this.setState({ screen:'home', selectedRouteId:null, currentAlert:null }); };
+
+  checkAlerts = () => {
+    const route = this.routesData[this.state.selectedRouteId];
+    if (!route) return;
+    const hit = route.alerts.find(a => this.state.progress >= a.at && !this.state.shownAlerts[a.at]);
+    if (hit) {
+      this.setState(s => ({ currentAlert: hit, shownAlerts: { ...s.shownAlerts, [hit.at]: true } }));
+      if (this.alertTimer) clearTimeout(this.alertTimer);
+      this.alertTimer = setTimeout(() => this.setState({ currentAlert:null }), 4500);
+      return;
+    }
+    if (this.state.progress >= 99 && this.state.parentConnected && this.state.shareLocation && !this.state.shownAlerts.arrival) {
+      const arrivalMsg = { text: `${this.state.parentName} was notified you've arrived`, severity:'info' };
+      this.setState(s => ({ currentAlert: arrivalMsg, shownAlerts: { ...s.shownAlerts, arrival:true } }));
+      if (this.alertTimer) clearTimeout(this.alertTimer);
+      this.alertTimer = setTimeout(() => this.setState({ currentAlert:null }), 4500);
+    }
+  };
+
+  togglePref = (key) => this.setState(s => ({ prefs: { ...s.prefs, [key]: !s.prefs[key] } }));
+  toggleEasiest = () => this.setState(s => ({ easiestRoute: !s.easiestRoute }));
+  toggleAvoid = (id) => this.setState(s => ({ avoided: { ...s.avoided, [id]: !s.avoided[id] } }));
+  showGeneralTab = () => this.setState({ prefsTab:'general' });
+  showMapTab = () => this.setState({ prefsTab:'map' });
+
+  toggleShareLocation = () => this.setState(s => ({ shareLocation: !s.shareLocation }));
+  toggleNotify = () => this.setState(s => ({ notifyEvents: !s.notifyEvents }));
+  openParentForm = () => this.setState({ parentFormOpen:true });
+  onParentFormName = (e) => this.setState({ parentFormName: e.target.value });
+  onParentFormContact = (e) => this.setState({ parentFormContact: e.target.value });
+  saveParent = () => this.setState(s => ({ parentConnected:true, parentName: s.parentFormName || 'Parent', parentContact: s.parentFormContact, parentFormOpen:false }));
+  disconnectParent = () => this.setState({ parentConnected:false, parentName:'', parentContact:'' });
+
+  switchStyle(on) {
+    return `width:46px;height:27px;border-radius:14px;padding:2px;cursor:pointer;background:${on ? '#16A34A' : '#D6EAE3'};display:flex;align-items:center;transition:background 0.15s;`;
+  }
+  knobStyle(on) {
+    return `width:23px;height:23px;border-radius:12px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,0.25);transform:translateX(${on ? 19 : 0}px);transition:transform 0.15s;`;
+  }
+
+  renderVals() {
+    const s = this.state;
+    const screen = s.screen;
+    const route = this.routesData[s.selectedRouteId] || null;
+
+    const query = (s.activeField === 'from' ? s.fromQuery : s.toQuery) || '';
+    const suggestions = this.laPlaces
+      .filter(p => p.label.toLowerCase().includes(query.toLowerCase()))
+      .slice(0, 5)
+      .map(p => ({ ...p, pick: () => this.pickPlace(p) }));
+    const suggestionsOpen = s.activeField === 'to' && s.toQuery.length > 0 && suggestions.length > 0;
+
+    const frequentDestinations = this.frequentMeta.map(m => ({ ...m, go: () => this.goToPreferencesFlow(m.label) }));
+
+    const routes = ['safest','balanced','fastest'].map(id => {
+      const r = this.routesData[id];
+      const selected = s.selectedRouteId === id;
+      return {
+        ...r,
+        select: () => this.selectRoute(id),
+        cardStyle: `background:#fff;border:2px solid ${selected ? r.color : '#EAD9C6'};border-radius:14px;padding:14px 16px;cursor:pointer;box-shadow:${selected ? '0 4px 12px rgba(0,0,0,0.06)' : 'none'};`,
+      };
+    });
+
+    const generalPrefs = this.generalPrefsMeta.map(m => {
+      const on = s.prefs[m.key];
+      return { ...m, on, toggle: () => this.togglePref(m.key), trackStyle: this.switchStyle(on), knobStyle: this.knobStyle(on) };
+    });
+
+    const avoidCandidates = this.avoidMeta.map(m => {
+      const on = s.avoided[m.id];
+      return {
+        ...m,
+        toggle: () => this.toggleAvoid(m.id),
+        pinStyle: `width:16px;height:16px;border-radius:8px;background:${on ? '#F2994A' : '#fff'};border:2px solid ${on ? '#F2994A' : '#5C7683'};box-shadow:0 1px 4px rgba(0,0,0,0.25);`,
+        dotColor: on ? '#F2994A' : '#5C7683',
+        statusColor: on ? '#F2994A' : '#5C7683',
+        statusText: on ? 'Avoided' : 'Allowed',
+      };
+    });
+
+    let markerX = 50, markerY = 370;
+    if (screen === 'navigating' && this.navPathRef.current) {
+      try {
+        const len = this.navPathRef.current.getTotalLength();
+        const pt = this.navPathRef.current.getPointAtLength((s.progress / 100) * len);
+        markerX = pt.x; markerY = pt.y;
+      } catch (e) {}
+    }
+
+    const currentInstruction = s.arrived ? "You've arrived" : (route ? [...route.turns].reverse().find(t => s.progress >= t.at)?.text || route.turns[0].text : '');
+    const remaining = route ? Math.max(0, route.distance * (1 - s.progress / 100)) : 0;
+    const etaRemaining = route ? Math.max(0, Math.round(route.time * (1 - s.progress / 100))) : 0;
+
+    const alertColors = {
+      danger: { bg:'#FBEBE3', border:'#F0CBB8', icon:'#9E4A32' },
+      caution: { bg:'#FCF1DA', border:'#F0DDA3', icon:'#8A650F' },
+      info: { bg:'#E9F5EF', border:'#C9E6D8', icon:'#2E6B52' },
+    };
+    const ac = s.currentAlert ? alertColors[s.currentAlert.severity] : alertColors.info;
+    const tsLabel = s.timeSafety < 34 ? 'Leaning speed' : s.timeSafety > 66 ? 'Leaning safety' : 'Balanced';
+
+    const initialsSrc = (s.user && s.user.name) || s.signupName || 'JL';
+    const initials = initialsSrc.trim().split(/\s+/).map(w => w[0]).slice(0,2).join('').toUpperCase() || 'JL';
+
+    return {
+      isSignup: screen === 'signup',
+      isHome: screen === 'home',
+      isPreferences: screen === 'preferences',
+      isRoutes: screen === 'routes',
+      isNavigating: screen === 'navigating',
+      isProfile: screen === 'profile',
+      isPrefsFlow: s.prefsMode === 'flow',
+      isGeneralTab: s.prefsTab === 'general',
+      isMapTab: s.prefsTab === 'map',
+
+      signupName: s.signupName, signupPhone: s.signupPhone,
+      onSignupName: this.onSignupName, onSignupPhone: this.onSignupPhone,
+      signupValid: s.signupName.trim().length > 0,
+      signupButtonStyle: `width:100%;padding:15px;border-radius:14px;border:none;font-size:16px;font-weight:700;cursor:${s.signupName.trim() ? 'pointer' : 'not-allowed'};background:${s.signupName.trim() ? '#1477E6' : '#D6EAE3'};color:#fff;`,
+      completeSignup: this.completeSignup,
+
+      initials,
+      openProfile: this.openProfile,
+      backToHome: this.backToHome,
+      fromQuery: s.fromQuery, toQuery: s.toQuery,
+      onFromChange: this.onFromChange, onToChange: this.onToChange,
+      focusFrom: this.focusFrom, focusTo: this.focusTo,
+      suggestions, suggestionsOpen,
+      frequentDestinations,
+
+      destinationLabel: s.destLabel,
+      backFromPreferences: this.backFromPreferences,
+      continueToRoutes: this.continueToRoutes,
+      showGeneralTab: this.showGeneralTab, showMapTab: this.showMapTab,
+      generalTabStyle: `flex:1;text-align:center;padding:9px 0;border-radius:9px;font-size:13.5px;font-weight:600;cursor:pointer;background:${s.prefsTab === 'general' ? '#fff' : 'transparent'};color:${s.prefsTab === 'general' ? '#2E2016' : '#8B7A68'};box-shadow:${s.prefsTab === 'general' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none'};`,
+      mapTabStyle: `flex:1;text-align:center;padding:9px 0;border-radius:9px;font-size:13.5px;font-weight:600;cursor:pointer;background:${s.prefsTab === 'map' ? '#fff' : 'transparent'};color:${s.prefsTab === 'map' ? '#2E2016' : '#8B7A68'};box-shadow:${s.prefsTab === 'map' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none'};`,
+      generalPrefs, avoidCandidates,
+      easiestTrackStyle: this.switchStyle(s.easiestRoute), easiestKnobStyle: this.knobStyle(s.easiestRoute), toggleEasiest: this.toggleEasiest,
+
+      backToPreferences: this.backToPreferences,
+      selectedRouteMapPath: route ? route.mapPath : '',
+      selectedRouteColor: route ? route.color : '#C1592B',
+      selectedRouteHotspots: route ? route.hotspots : [],
+      timeSafety: s.timeSafety, onTimeSafetyChange: this.onTimeSafetyChange, timeSafetyLabel: tsLabel,
+      routes, selectedRouteId: s.selectedRouteId,
+      startNavigation: this.startNavigation,
+      startButtonStyle: `width:100%;padding:15px;border-radius:14px;border:none;font-size:16px;font-weight:700;cursor:${s.selectedRouteId ? 'pointer' : 'not-allowed'};background:${s.selectedRouteId ? '#1477E6' : '#D6EAE3'};color:#fff;`,
+
+      currentAlert: s.currentAlert, alertBg: ac.bg, alertBorder: ac.border, alertIconColor: ac.icon,
+      sharingPill: s.parentConnected && s.shareLocation, parentName: s.parentName,
+      navPathRef: this.navPathRef, navRoutePath: route ? route.navPath : '',
+      markerX, markerY, currentInstruction,
+      etaMinutes: etaRemaining, remainingDistance: remaining.toFixed(1),
+      endButtonLabel: s.arrived ? 'Done' : 'End',
+      endNavigation: this.endNavigation,
+
+      profileName: (s.user && s.user.name) || s.signupName || 'Jordan Lee',
+      profilePhone: (s.user && s.user.phone) || s.signupPhone || '—',
+      parentConnected: s.parentConnected,
+      parentFormOpen: s.parentFormOpen, parentFormName: s.parentFormName, parentFormContact: s.parentFormContact,
+      onParentFormName: this.onParentFormName, onParentFormContact: this.onParentFormContact,
+      openParentForm: this.openParentForm, saveParent: this.saveParent, disconnectParent: this.disconnectParent,
+      shareTrackStyle: this.switchStyle(s.shareLocation), shareKnobStyle: this.knobStyle(s.shareLocation), toggleShareLocation: this.toggleShareLocation,
+      notifyTrackStyle: this.switchStyle(s.notifyEvents), notifyKnobStyle: this.knobStyle(s.notifyEvents), toggleNotify: this.toggleNotify,
+      openPreferencesEdit: this.openPreferencesEdit,
+    };
+  }
+}
+
+</script>
+</body>
+</html>
