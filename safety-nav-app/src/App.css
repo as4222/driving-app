@@ -9,6 +9,23 @@
 
 .pulse { animation: pulse 1.8s ease infinite; }
 
+/* real map (leaflet) */
+.map-view { position: absolute; inset: 0; }
+.map-view .leaflet-container { width: 100%; height: 100%; background: #DCEEF0; font-family: inherit; }
+.map-dot-icon { border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.3); }
+.map-dot-icon.pulse { animation: mapDotPulse 1.8s ease infinite; }
+@keyframes mapDotPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(20,119,230,0.35), 0 2px 6px rgba(0,0,0,0.3); }
+  50% { box-shadow: 0 0 0 9px rgba(20,119,230,0), 0 2px 6px rgba(0,0,0,0.3); }
+}
+.map-status {
+  position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 10px; background: rgba(220,238,240,0.92); font-size: 13px; color: #5C7683;
+  text-align: center; padding: 16px;
+}
+.map-status-error { color: #9E4A32; }
+.retry-button { background: #1477E6; color: #fff; border: none; border-radius: 10px; padding: 8px 16px; font-size: 13px; font-weight: 700; cursor: pointer; }
+
 .app-shell {
   min-height: 100vh;
   display: flex;
@@ -154,8 +171,6 @@
 .pref-label { font-size: 14.5px; color: #13293D; }
 
 .avoid-map { position: relative; height: 230px; border-radius: 16px; overflow: hidden; background: #DCEEF0; }
-.avoid-pin-wrap { position: absolute; transform: translate(-50%, -100%); cursor: pointer; display: flex; flex-direction: column; align-items: center; }
-.avoid-pin { width: 16px; height: 16px; border-radius: 8px; border: 2px solid; box-shadow: 0 1px 4px rgba(0,0,0,0.25); }
 .avoid-row { display: flex; align-items: center; justify-content: space-between; background: #fff; border: 1px solid #D6EAE3; border-radius: 12px; padding: 11px 14px; }
 .avoid-row-left { display: flex; align-items: center; gap: 9px; }
 .avoid-dot { width: 8px; height: 8px; border-radius: 4px; }
@@ -163,12 +178,6 @@
 
 /* routes */
 .route-map { position: relative; height: 190px; border-radius: 16px; overflow: hidden; background: #DCEEF0; }
-.hotspot-legend {
-  position: absolute; top: 10px; right: 10px; display: flex; align-items: center; gap: 6px;
-  background: rgba(255,255,255,0.92); border-radius: 10px; padding: 6px 10px;
-}
-.hotspot-dot { width: 8px; height: 8px; border-radius: 4px; background: #F2994A; }
-.hotspot-legend span { font-size: 11.5px; font-weight: 600; color: #13293D; }
 
 .slider-card { background: #fff; border: 1px solid #D6EAE3; border-radius: 14px; padding: 14px 16px; }
 .slider-labels { display: flex; justify-content: space-between; font-size: 12px; color: #5C7683; margin-bottom: 8px; }

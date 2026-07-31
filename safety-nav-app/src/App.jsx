@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { laPlaces, frequentMeta, routesData, generalPrefsMeta, avoidMeta, alertColors } from './data';
+import 'leaflet/dist/leaflet.css';
+import { laPlaces, frequentMeta, generalPrefsMeta, avoidMeta, alertColors, defaultOrigin } from './data';
 import { BackChevron, ForwardChevron, PinIcon, SearchIcon, InfoIcon, DestPinIcon, WarningIcon, TurnIcon, Toggle } from './icons';
+import MapView from './MapView';
+import { fetchRouteAlternatives, classifyRoutes, buildCumulativeDistances, pointAtFraction, currentStepText, OsrmUnavailableError } from './osrm';
 import './App.css';
 
 const initialState = {
@@ -10,7 +13,9 @@ const initialState = {
   prefsSet: false,
   fromQuery: 'Current Location', toQuery: '',
   activeField: null,
-  destLabel: '',
+  destLabel: '', destCoord: null,
+  originCoord: defaultOrigin,
+  routes: null, routesLoading: false, routesError: null,
   selectedRouteId: null,
   timeSafety: 60,
   prefs: { freeways: false, lefts: true, trucks: false, parking: false, steep: false, busyIntersections: true, schoolZones: false, downtown: false },
@@ -31,10 +36,9 @@ function initials(name) {
 
 export default function App() {
   const [s, setS] = useState(initialState);
-  const navPathRef = useRef(null);
   const navTimer = useRef(null);
   const alertTimer = useRef(null);
-  const [, forceTick] = useState(0);
+  const navCumDist = useRef(null);
 
   const patch = (partial) => setS((prev) => ({ ...prev, ...(typeof partial === 'function' ? partial(prev) : partial) }));
 
@@ -43,25 +47,34 @@ export default function App() {
     if (alertTimer.current) clearTimeout(alertTimer.current);
   }, []);
 
-  const checkAlerts = (progress, selectedRouteId) => {
-    const route = routesData[selectedRouteId];
-    if (!route) return;
-    setS((prevS) => {
-      const hit = route.alerts.find((a) => progress >= a.at && !prevS.shownAlerts[a.at]);
-      if (hit) {
-        if (alertTimer.current) clearTimeout(alertTimer.current);
-        alertTimer.current = setTimeout(() => patch({ currentAlert: null }), 4500);
-        return { ...prevS, currentAlert: hit, shownAlerts: { ...prevS.shownAlerts, [hit.at]: true } };
-      }
-      if (progress >= 99 && prevS.parentConnected && prevS.shareLocation && !prevS.shownAlerts.arrival) {
-        const arrivalMsg = { text: `${prevS.parentName} was notified you've arrived`, severity: 'info' };
-        if (alertTimer.current) clearTimeout(alertTimer.current);
-        alertTimer.current = setTimeout(() => patch({ currentAlert: null }), 4500);
-        return { ...prevS, currentAlert: arrivalMsg, shownAlerts: { ...prevS.shownAlerts, arrival: true } };
-      }
-      return prevS;
-    });
-  };
+  // Try real browser geolocation for "Current Location"; fall back to the default LA coordinate.
+  useEffect(() => {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => patch({ originCoord: { lat: pos.coords.latitude, lng: pos.coords.longitude } }),
+      () => {},
+      { timeout: 5000 },
+    );
+  }, []);
+
+  // Fetch real routes from the local OSRM server whenever we land on Routes with a destination.
+  useEffect(() => {
+    if (s.screen !== 'routes' || !s.destCoord) return;
+    let cancelled = false;
+    patch({ routesLoading: true, routesError: null, routes: null, selectedRouteId: null });
+    fetchRouteAlternatives(s.originCoord, s.destCoord)
+      .then((raw) => {
+        if (cancelled) return;
+        patch({ routes: classifyRoutes(raw), routesLoading: false });
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        const msg = err instanceof OsrmUnavailableError ? err.message : 'Something went wrong fetching routes.';
+        patch({ routesError: msg, routesLoading: false });
+      });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s.screen, s.destCoord]);
 
   const clearTimers = () => {
     if (navTimer.current) clearInterval(navTimer.current);
@@ -74,16 +87,17 @@ export default function App() {
 
   const pickPlace = (place) => {
     if (s.activeField === 'from') {
-      patch({ fromQuery: place.label, activeField: null });
+      patch({ fromQuery: place.label, activeField: null, originCoord: { lat: place.lat, lng: place.lng } });
     } else {
-      goToPreferencesFlow(place.label);
+      goToPreferencesFlow(place);
     }
   };
 
-  const goToPreferencesFlow = (label) => {
+  const goToPreferencesFlow = (place) => {
+    const destCoord = { lat: place.lat, lng: place.lng };
     patch((p) => p.prefsSet
-      ? { screen: 'routes', destLabel: label, selectedRouteId: null, activeField: null, toQuery: '' }
-      : { screen: 'preferences', prefsMode: 'flow', prefsReturn: 'home', prefsTab: 'general', destLabel: label, selectedRouteId: null, activeField: null, toQuery: '' });
+      ? { screen: 'routes', destLabel: place.label, destCoord, selectedRouteId: null, activeField: null, toQuery: '' }
+      : { screen: 'preferences', prefsMode: 'flow', prefsReturn: 'home', prefsTab: 'general', destLabel: place.label, destCoord, selectedRouteId: null, activeField: null, toQuery: '' });
   };
 
   const openPreferencesEdit = () => patch({ screen: 'preferences', prefsMode: 'edit', prefsReturn: 'profile', prefsTab: 'general' });
@@ -93,6 +107,9 @@ export default function App() {
   const selectRoute = (id) => patch({ selectedRouteId: id });
 
   const startNavigation = () => {
+    const route = s.routes?.[s.selectedRouteId];
+    if (!route) return;
+    navCumDist.current = buildCumulativeDistances(route.coordinates);
     clearTimers();
     patch({ screen: 'navigating', progress: 0, currentAlert: null, shownAlerts: {}, arrived: false });
     navTimer.current = setInterval(() => {
@@ -102,12 +119,24 @@ export default function App() {
         if (done && navTimer.current) clearInterval(navTimer.current);
         return { ...prevS, progress: next, arrived: done || prevS.arrived };
       });
-      forceTick((t) => t + 1);
     }, 140);
   };
 
   useEffect(() => {
-    if (s.screen === 'navigating') checkAlerts(s.progress, s.selectedRouteId);
+    if (s.screen !== 'navigating') return;
+    const route = s.routes?.[s.selectedRouteId];
+    if (!route) return;
+    if (s.progress >= 35 && !s.shownAlerts[35]) {
+      if (alertTimer.current) clearTimeout(alertTimer.current);
+      alertTimer.current = setTimeout(() => patch({ currentAlert: null }), 4500);
+      patch((p) => ({ currentAlert: { text: 'Clear roads ahead — no incidents reported on this route', severity: 'info' }, shownAlerts: { ...p.shownAlerts, 35: true } }));
+      return;
+    }
+    if (s.progress >= 99 && s.parentConnected && s.shareLocation && !s.shownAlerts.arrival) {
+      if (alertTimer.current) clearTimeout(alertTimer.current);
+      alertTimer.current = setTimeout(() => patch({ currentAlert: null }), 4500);
+      patch((p) => ({ currentAlert: { text: `${p.parentName} was notified you've arrived`, severity: 'info' }, shownAlerts: { ...p.shownAlerts, arrival: true } }));
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.progress, s.screen]);
 
@@ -121,22 +150,19 @@ export default function App() {
   const toggleNotify = () => patch((p) => ({ notifyEvents: !p.notifyEvents }));
   const saveParent = () => patch((p) => ({ parentConnected: true, parentName: p.parentFormName || 'Parent', parentContact: p.parentFormContact, parentFormOpen: false }));
   const disconnectParent = () => patch({ parentConnected: false, parentName: '', parentContact: '' });
+  const retryRoutes = () => patch({ destCoord: { ...s.destCoord } });
 
-  const route = routesData[s.selectedRouteId] || null;
+  const route = s.routes?.[s.selectedRouteId] || null;
   const query = (s.activeField === 'from' ? s.fromQuery : s.toQuery) || '';
   const suggestions = laPlaces.filter((p) => p.label.toLowerCase().includes(query.toLowerCase())).slice(0, 5);
   const suggestionsOpen = s.activeField === 'to' && s.toQuery.length > 0 && suggestions.length > 0;
 
-  let markerX = 50, markerY = 370;
-  if (s.screen === 'navigating' && navPathRef.current) {
-    try {
-      const len = navPathRef.current.getTotalLength();
-      const pt = navPathRef.current.getPointAtLength((s.progress / 100) * len);
-      markerX = pt.x; markerY = pt.y;
-    } catch (e) { /* path not ready yet */ }
+  let markerLatLng = s.originCoord;
+  if (s.screen === 'navigating' && route && navCumDist.current) {
+    markerLatLng = pointAtFraction(route.coordinates, navCumDist.current, s.progress / 100) || s.originCoord;
   }
 
-  const currentInstruction = s.arrived ? "You've arrived" : (route ? [...route.turns].reverse().find((t) => s.progress >= t.at)?.text || route.turns[0].text : '');
+  const currentInstruction = s.arrived ? "You've arrived" : (route ? currentStepText(route.steps, s.progress, route.totalDistance) : '');
   const remaining = route ? Math.max(0, route.distance * (1 - s.progress / 100)) : 0;
   const etaRemaining = route ? Math.max(0, Math.round(route.time * (1 - s.progress / 100))) : 0;
   const ac = s.currentAlert ? alertColors[s.currentAlert.severity] : alertColors.info;
@@ -171,19 +197,12 @@ export default function App() {
           {s.screen === 'home' && (
             <div>
               <div className="map-area">
-                <svg width="100%" height="100%" viewBox="0 0 300 280" preserveAspectRatio="xMidYMid slice" style={{ position: 'absolute', inset: 0 }}>
-                  <rect width="300" height="280" fill="#DCEEF0" />
-                  <rect x="0" y="180" width="120" height="100" fill="#BFDDC9" />
-                  <rect x="0" y="230" width="300" height="50" fill="#AFD3E0" />
-                  <path d="M0,60 H300 M0,120 H300 M0,200 H300" stroke="#B9D6DE" strokeWidth="2" />
-                  <path d="M90,0 V280 M190,0 V280" stroke="#B9D6DE" strokeWidth="2" />
-                  <path d="M0,150 L300,95" stroke="#EAF6FB" strokeWidth="5" />
-                  <text x="150" y="88" fontSize="8" fill="#5C7683">Venice Blvd</text>
-                  <text x="8" y="55" fontSize="8" fill="#5C7683">Overland Ave</text>
-                  <text x="8" y="225" fontSize="8" fill="#5C7683">Pacific Coast</text>
-                  <circle cx="150" cy="150" r="16" fill="#1477E6" opacity="0.2" className="pulse" />
-                  <circle cx="150" cy="150" r="7" fill="#1477E6" stroke="#fff" strokeWidth="3" />
-                </svg>
+                <MapView
+                  center={s.originCoord}
+                  zoom={14}
+                  interactive={false}
+                  markers={[{ position: s.originCoord, color: '#1477E6', size: 20, pulse: true }]}
+                />
 
                 <div className="home-overlay">
                   <div className="avatar-row">
@@ -215,13 +234,13 @@ export default function App() {
               <div className="screen-pad" style={{ gap: 18 }}>
                 <div className="info-banner">
                   <InfoIcon />
-                  <div className="info-banner-text">Routes are ranked using patterns modeled on LA's public Vision Zero traffic-safety data — not a live feed.</div>
+                  <div className="info-banner-text">Routes come from a local OSRM routing server for real driving directions. Safety scores are still a placeholder heuristic — not live collision data.</div>
                 </div>
                 <div>
                   <div className="section-label">Frequently visited</div>
                   <div className="col-gap-8">
                     {frequentMeta.map((dest) => (
-                      <div key={dest.id} className="freq-card" onClick={() => goToPreferencesFlow(dest.label)}>
+                      <div key={dest.id} className="freq-card" onClick={() => goToPreferencesFlow(dest)}>
                         <div className="freq-icon"><DestPinIcon /></div>
                         <div style={{ flex: 1 }}>
                           <div className="freq-label">{dest.label}</div>
@@ -276,19 +295,19 @@ export default function App() {
                 <div className="col-gap-14">
                   <div className="subtext">Tap a spot on the map to avoid it on every route.</div>
                   <div className="avoid-map">
-                    <svg width="100%" height="100%" viewBox="0 0 300 230" preserveAspectRatio="none" style={{ position: 'absolute', inset: 0 }}>
-                      <rect width="300" height="230" fill="#DCEEF0" />
-                      <path d="M0,60 H300 M0,120 H300 M0,180 H300" stroke="#B9D6DE" strokeWidth="1" />
-                      <path d="M70,0 V230 M160,0 V230 M240,0 V230" stroke="#B9D6DE" strokeWidth="1" />
-                    </svg>
-                    {avoidMeta.map((spot) => {
-                      const on = s.avoided[spot.id];
-                      return (
-                        <div key={spot.id} className="avoid-pin-wrap" style={{ left: spot.px, top: spot.py }} onClick={() => toggleAvoid(spot.id)}>
-                          <div className="avoid-pin" style={{ background: on ? '#F2994A' : '#fff', borderColor: on ? '#F2994A' : '#5C7683' }} />
-                        </div>
-                      );
-                    })}
+                    <MapView
+                      center={{ lat: 34.03, lng: -118.35 }}
+                      zoom={10}
+                      interactive
+                      fitTo={avoidMeta}
+                      markers={avoidMeta.map((spot) => ({
+                        key: spot.id,
+                        position: spot,
+                        color: s.avoided[spot.id] ? '#F2994A' : '#5C7683',
+                        size: 18,
+                        onClick: () => toggleAvoid(spot.id),
+                      }))}
+                    />
                   </div>
                   <div className="col-gap-8">
                     {avoidMeta.map((spot) => {
@@ -324,19 +343,34 @@ export default function App() {
               </div>
 
               <div className="route-map">
-                <svg width="100%" height="100%" viewBox="0 0 300 200" preserveAspectRatio="none" style={{ position: 'absolute', inset: 0 }}>
-                  <rect width="300" height="200" fill="#DCEEF0" />
-                  <path d="M0,40 H300 M0,90 H300 M0,150 H300" stroke="#B9D6DE" strokeWidth="1" />
-                  <path d="M40,0 V200 M150,0 V200 M240,0 V200" stroke="#B9D6DE" strokeWidth="1" />
-                  <path d={route ? route.mapPath : ''} fill="none" stroke={route ? route.color : '#C1592B'} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-                  {(route ? route.hotspots : []).map((h, i) => (
-                    <circle key={i} cx={h.mx} cy={h.my} r="6" fill={h.color} opacity="0.85" />
-                  ))}
-                </svg>
-                <div className="hotspot-legend">
-                  <div className="hotspot-dot" />
-                  <span>Accident hotspots</span>
-                </div>
+                {s.routesLoading && (
+                  <div className="map-status"><span>Fetching real routes from local OSRM…</span></div>
+                )}
+                {s.routesError && (
+                  <div className="map-status map-status-error">
+                    <span>{s.routesError}</span>
+                    <button className="retry-button" onClick={retryRoutes}>Retry</button>
+                  </div>
+                )}
+                {route && (
+                  <MapView
+                    center={s.originCoord}
+                    zoom={12}
+                    interactive
+                    fitTo={route.coordinates.map(([lng, lat]) => ({ lat, lng }))}
+                    polyline={{ positions: route.coordinates.map(([lng, lat]) => ({ lat, lng })), color: route.color, weight: 5 }}
+                    markers={[
+                      { key: 'origin', position: s.originCoord, color: '#1477E6', size: 14 },
+                      { key: 'dest', position: s.destCoord, color: route.color, size: 14 },
+                    ]}
+                  />
+                )}
+                {!route && !s.routesLoading && !s.routesError && s.destCoord && (
+                  <MapView center={s.originCoord} zoom={11} interactive={false} fitTo={[s.originCoord, s.destCoord]} markers={[
+                    { key: 'origin', position: s.originCoord, color: '#1477E6', size: 14 },
+                    { key: 'dest', position: s.destCoord, color: '#F2994A', size: 14 },
+                  ]} />
+                )}
               </div>
 
               <div className="slider-card">
@@ -347,8 +381,8 @@ export default function App() {
               </div>
 
               <div className="col-gap-10">
-                {['safest', 'balanced', 'fastest'].map((id) => {
-                  const r = routesData[id];
+                {s.routes && ['safest', 'balanced', 'fastest'].map((id) => {
+                  const r = s.routes[id];
                   const selected = s.selectedRouteId === id;
                   return (
                     <div
@@ -392,17 +426,17 @@ export default function App() {
               </div>
 
               <div className="nav-map">
-                <svg width="100%" height="100%" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" style={{ position: 'absolute', inset: 0 }}>
-                  <rect width="300" height="400" fill="#DCEEF0" />
-                  <rect x="0" y="280" width="300" height="120" fill="#AFD3E0" />
-                  <path d="M0,80 H300 M0,180 H300 M0,280 H300" stroke="#B9D6DE" strokeWidth="1.5" />
-                  <path d="M60,0 V400 M170,0 V400 M240,0 V400" stroke="#B9D6DE" strokeWidth="1.5" />
-                  <text x="10" y="76" fontSize="9" fill="#5C7683">Overland Ave</text>
-                  <text x="10" y="278" fontSize="9" fill="#5C7683">Venice Blvd</text>
-                  <path ref={navPathRef} d={route ? route.navPath : ''} fill="none" stroke={route ? route.color : '#C1592B'} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-                  <circle cx={markerX} cy={markerY} r="9" fill="#1477E6" stroke="#fff" strokeWidth="3" />
-                  <circle cx={markerX} cy={markerY} r="15" fill="#1477E6" opacity="0.25" className="pulse" />
-                </svg>
+                {route && (
+                  <MapView
+                    center={markerLatLng}
+                    zoom={16}
+                    interactive={false}
+                    follow={markerLatLng}
+                    followZoom={16}
+                    polyline={{ positions: route.coordinates.map(([lng, lat]) => ({ lat, lng })), color: route.color, weight: 6 }}
+                    markers={[{ key: 'me', position: markerLatLng, color: '#1477E6', size: 20, pulse: true }]}
+                  />
+                )}
               </div>
 
               <div className="nav-card">

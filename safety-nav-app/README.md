@@ -1,16 +1,34 @@
-# React + Vite
+# Safety Nav App
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A React + Vite implementation of the Safety-Focused Navigation App prototype
+(see the repo root `README.md` for the full product spec).
 
-Currently, two official plugins are available:
+## Run it
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Real driving directions require a local [OSRM](../osrm/README.md) routing
+server running first:
 
-## React Compiler
+```bash
+cd ../osrm
+./setup.sh          # one-time: downloads an LA-metro OSM extract (~5-15 min)
+docker compose up -d
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Then, in this directory:
 
-## Expanding the Oxlint configuration
+```bash
+npm install
+npm run dev
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Open the printed `http://localhost:5173` URL. OSRM requests are proxied
+through Vite's dev server (see `vite.config.js`) to `http://localhost:5000`.
+
+If the OSRM server isn't running, the Routes screen shows a retry-able error
+instead of route cards — everything else in the app still works.
+
+## Stack
+
+- React 19 + Vite
+- [Leaflet](https://leafletjs.com/) / [react-leaflet](https://react-leaflet.js.org/) + OpenStreetMap tiles for map display (no API key)
+- [Project-OSRM/osrm-backend](https://github.com/Project-OSRM/osrm-backend), self-hosted via Docker, for routing (`src/osrm.js`)

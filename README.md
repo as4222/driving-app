@@ -9,10 +9,13 @@ The files in this bundle (`Safety Nav App.dc.html`, `ios-frame.jsx`, `support.js
 ## Fidelity
 **High-fidelity for layout, flow, and visual style** (colors, spacing, type sizes, iconography style are final-ish); **low-fidelity/simulated for data and backend behavior** — location search, maps, accident data, and hazard alerts are all mocked with static/fake data and must be replaced with real integrations.
 
+## Implementation status
+The `safety-nav-app/` folder is a working React app (not the prototype format below) that implements all 6 screens and item #2 below with real, self-hosted routing — see `safety-nav-app/README.md` and `osrm/README.md` for how to run it locally. Items #1, #3, #4, and #5 are still outstanding.
+
 ## Real-World Integration Requirements (critical — read first)
 This prototype cannot call external APIs or a backend. To make it a real functioning app:
 1. **Geocoding / Places search** — Google Places Autocomplete API or Mapbox Geocoding API for the "search a place or address" and "Current Location" fields (needs API key + billing).
-2. **Maps & routing** — Google Maps Platform (Directions API + Roads API) or Mapbox Directions for real polylines, turn-by-turn instructions, ETA, and live GPS puck — replacing the schematic SVG maps in this prototype.
+2. **Maps & routing** — ~~Google Maps Platform (Directions API + Roads API) or Mapbox Directions~~ — **done**: self-hosted [Project-OSRM/osrm-backend](https://github.com/Project-OSRM/osrm-backend) (`/osrm`) for real polylines, turn-by-turn instructions, ETA, and alternative routes, rendered on real OpenStreetMap tiles via Leaflet (`safety-nav-app/src/MapView.jsx`) — no API key/billing needed. The GPS puck during navigation is still a simulated animation (no real device GPS in a browser).
 3. **Accident/safety data** — Los Angeles collision data is publicly available:
    - LA GeoHub / TIMS (Transportation Injury Mapping System, UC Berkeley SafeTREC) — statewide SWITRS collision records, filterable to LA.
    - City of LA Vision Zero high-injury network data (data.lacity.org).

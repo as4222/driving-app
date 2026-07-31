@@ -1,0 +1,9 @@
+services:
+  osrm:
+    image: osrm/osrm-backend
+    command: osrm-routed --algorithm mld --max-alternatives 3 /data/losangeles.osrm
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
